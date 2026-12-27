@@ -1,1 +1,142 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHMER STORY TRANSLATOR PRO AI</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">KS</div>
+      <div>
+        <h1 style="margin:0;font-size:20px;">KHMER STORY TRANSLATOR PRO AI</h1>
+        <small style="color:#bfdbfe;">ប្រព័ន្ធបកប្រែរឿង និងវីដេអូវែងមកជាភាសាខ្មែរ (Chunked + API Manager)</small>
+      </div>
+    </div>
+    <div class="row" style="margin:0;">
+      <button class="btn ghost" id="btnPause">Pause</button>
+      <button class="btn" id="btnResume">Resume</button>
+      <button class="btn danger" id="btnCancel">Cancel</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="upload">Upload Video</button>
+    <button class="tab-btn" data-tab="translation">Translation & Subtitle</button>
+    <button class="tab-btn" data-tab="api">API Manager (10 Slots)</button>
+    <button class="tab-btn" data-tab="video-player">Video Player</button>
+    <button class="tab-btn" data-tab="audio-player">Audio Player</button>
+    <button class="tab-btn" data-tab="download">Download</button>
+    <button class="tab-btn" data-tab="history">History</button>
+  </nav>
+
+  <main class="container">
+    <section class="panel active" id="tab-upload">
+      <h2>១. អាប់ឡូតវីដេអូ (MP4, MOV, MKV, WebM — ១–៥ ម៉ោង+)</h2>
+      <input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/*" />
+      <div class="row">
+        <div class="card" style="flex:1;"><strong>ទំហំឯកសារ៖</strong> <span id="fileSize">-</span></div>
+        <div class="card" style="flex:1;"><strong>រយៈពេល៖</strong> <span id="fileDuration">-</span></div>
+        <div class="card" style="flex:1;"><strong>Backend URL៖</strong> <input type="text" id="backendUrl" placeholder="http://127.0.0.1:8000" /></div>
+      </div>
+      <div class="progress"><div id="uploadBar"></div></div>
+      <p id="uploadStatus">រង់ចាំជ្រើសរើសវីដេអូ...</p>
+      <video id="previewVideo" controls playsinline></video>
+    </section>
+
+    <section class="panel" id="tab-translation">
+      <h2>២. ការបកប្រែ និង Subtitle ខ្មែរ</h2>
+      <div class="grid-2">
+        <div>
+          <label>ភាសាដើម</label>
+          <select id="sourceLang">
+            <option value="auto" selected>Auto Detect Language</option>
+            <option value="zh">ភាសាចិន (Chinese)</option>
+            <option value="ko">ភាសាកូរ៉េ (Korean)</option>
+            <option value="ja">ភាសាជប៉ុន (Japanese)</option>
+            <option value="en">ភាសាអង់គ្លេស (English)</option>
+            <option value="th">ភាសាថៃ (Thai)</option>
+            <option value="vi">ភាសាវៀតណាម (Vietnamese)</option>
+            <option value="id">ភាសាឥណ្ឌូនេស៊ី (Indonesian)</option>
+          </select>
+        </div>
+        <div>
+          <label>ទំហំ Chunk (វិនាទី)</label>
+          <input type="number" id="chunkSeconds" value="300" min="60" max="1800" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnStartJob">ចាប់ផ្ដើមដំណើរការវីដេអូវែង</button>
+        <span class="badge" id="jobState">IDLE</span>
+      </div>
+      <div class="progress"><div id="jobBar"></div></div>
+      <p id="jobStatus">0% — មិនទាន់មាន Job</p>
+      <label>កែសម្រួលអត្ថបទ / SRT ខ្មែរមុនបង្កើតវីដេអូ</label>
+      <textarea id="subtitleEditor" placeholder="1&#10;00:00:01,000 --> 00:00:04,000&#10;សួស្តី ស្វាគមន៍មកកាន់សាច់រឿង..."></textarea>
+      <div class="row">
+        <button class="btn secondary" id="btnSaveSubs">រក្សាទុក Subtitle</button>
+        <label style="width:auto;">ពណ៌អក្សរ <input type="color" id="subColor" value="#ffffff" style="width:60px;padding:2px;" /></label>
+        <label style="width:auto;">ទំហំ (px) <input type="number" id="subSize" value="20" min="14" max="42" style="width:90px;" /></label>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-api">
+      <h2>៣. API KEY MANAGER (១០ កន្លែង — រក្សានៅ Backend)</h2>
+      <p class="badge warn">កំណត់ចំណាំ៖ ប្រើតែ Free Tier ពិតប្រាកដ ឬ Open Source ។ Key ត្រូវបានផ្ញើទៅ Backend ដើម្បីរក្សាទុក មិនបង្ហាញក្នុង Browser។</p>
+      <div id="apiSlots" class="grid-2"></div>
+    </section>
+
+    <section class="panel" id="tab-video-player">
+      <h2>៤. Video Player</h2>
+      <video id="mainVideo" controls playsinline></video>
+      <div class="sub-overlay" id="subOverlay">Subtitle ខ្មែរនឹងបង្ហាញនៅទីនេះ</div>
+      <div class="row">
+        <button class="btn" id="vPlay">Play</button>
+        <button class="btn ghost" id="vPause">Pause</button>
+        <button class="btn ghost" id="vStop">Stop</button>
+        <button class="btn ghost" id="vReplay">Replay</button>
+        <button class="btn secondary" id="vFullscreen">Full Screen</button>
+        <button class="btn ghost" id="vToggleSub">បើក/បិទ Subtitle</button>
+        <select id="audioTrackSelect" style="width:auto;">
+          <option value="kh">សំឡេងខ្មែរ (បើមាន)</option>
+          <option value="orig">សំឡេងដើម</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-audio-player">
+      <h2>៥. Audio Player (សំឡេងខ្មែរ)</h2>
+      <audio id="khAudio" controls></audio>
+      <div class="row">
+        <button class="btn" id="aPlay">Play Audio</button>
+        <button class="btn ghost" id="aPause">Pause Audio</button>
+        <button class="btn ghost" id="aStop">Stop Audio</button>
+        <button class="btn ghost" id="aReplay">Replay Audio</button>
+      </div>
+      <div id="chunkAudioList" class="grid-2"></div>
+    </section>
+
+    <section class="panel" id="tab-download">
+      <h2>៦. ទាញយកវីដេអូ សំឡេង និង Subtitle</h2>
+      <div class="row">
+        <a class="btn" id="dlKhVideo" download="khmer_story.mp4">Download Khmer Video</a>
+        <a class="btn ghost" id="dlOrigVideo" download="original_story.mp4">Download Original Video</a>
+        <a class="btn secondary" id="dlKhAudio" download="khmer_audio.mp3">Download Khmer Audio</a>
+        <button class="btn ghost" id="dlSrt">Download SRT</button>
+        <button class="btn ghost" id="dlVtt">Download VTT</button>
+        <button class="btn ghost" id="dlTxt">Download TXT</button>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-history">
+      <h2>៧. ប្រវត្តិការបកប្រែ</h2>
+      <div id="historyList" class="grid-2"></div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
 
