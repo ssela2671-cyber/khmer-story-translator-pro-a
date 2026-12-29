@@ -1,1 +1,77 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHMER STORY TRANSLATOR PRO</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; }
+    .card { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; }
+    input { flex: 1; min-width: 220px; background: #0f172a; color: #fff; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #334155; font-size: 12px; }
+    .ok { background: #15803d; }
+    .err { background: #b91c1c; }
+    pre { background: #0b1120; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>KHMER STORY TRANSLATOR PRO</h2>
+    <p>ស្ថានភាព Backend៖ <span id="statusBadge" class="badge">Offline</span></p>
 
+    <h3>10. Settings (Backend URL)</h3>
+    <div class="row">
+      <input id="backendUrl" type="url" placeholder="https://xxxx.trycloudflare.com" />
+      <button id="saveUrlBtn" type="button">រក្សាទុក</button>
+      <button id="testBtn" type="button">Test Connection</button>
+    </div>
+
+    <h3>2. Upload Video</h3>
+    <div class="row">
+      <input id="videoFile" type="file" accept="video/*" />
+      <button id="uploadBtn" type="button">ផ្ញើទៅ Backend</button>
+    </div>
+
+    <pre id="logBox">ត្រៀមរួចរាល់។</pre>
+  </div>
+
+  <script>
+    const KEY = "kstp_backend_url";
+    const defaultUrl = "https://stockholm-screenshot-motorola-eagles.trycloudflare.com";
+    const urlInput = document.getElementById("backendUrl");
+    const badge = document.getElementById("statusBadge");
+    const logBox = document.getElementById("logBox");
+
+    urlInput.value = localStorage.getItem(KEY) || defaultUrl;
+
+    const log = (msg) => {
+      logBox.textContent = (typeof msg === "string" ? msg : JSON.stringify(msg, null, 2)) + "\n" + logBox.textContent;
+    };
+
+    const setStatus = (online, text) => {
+      badge.textContent = text;
+      badge.className = "badge " + (online ? "ok" : "err");
+    };
+
+    document.getElementById("saveUrlBtn").onclick = () => {
+      const clean = urlInput.value.trim().replace(/\/+$/, "");
+      urlInput.value = clean;
+      localStorage.setItem(KEY, clean);
+      log("បានរក្សាទុក Backend URL: " + clean);
+    };
+
+    async function testConn() {
+      const base = urlInput.value.trim().replace(/\/+$/, "");
+      if (!base) return log("សូមបញ្ចូល Backend URL ជាមុន។");
+      try {
+        const res = await fetch(base + "/health", { headers: { "ngrok-skip-browser-warning": "true" } });
+        const data = await res.text();
+        setStatus(res.ok, res.ok ? "Online" : "Error " + res.status);
+        log("Health: " + data);
+      } catch (e) {
+        setStatus(false, "Offline");
+        log("តភ្ជាប់មិនបាន: "
+    
